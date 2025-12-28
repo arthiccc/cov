@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String           @id @default(cuid())
+  email             String           @unique
+  name              String?
+  password          String?
+  tier              Tier             @default(BASIC)
+  subscriptionId     String?          @unique
+  subscriptionType  SubscriptionType?
+  xenditCustomerId  String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  coverLetters       CoverLetter[]
+}
+
+model CoverLetter {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template    String
+  tone        String
+  content     Text
+  company     String
+  position    String
+  category    String
+  createdAt   DateTime @default(now())
+}
+
+model Template {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  category    String
+  description String?
+  content     String
+  tone        String
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+enum Tier {
+  BASIC
+  PRO
+  MAX
+}
+
+enum SubscriptionType {
+  NONE
+  MONTHLY
+  LIFETIME
+}
